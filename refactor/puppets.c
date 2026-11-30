@@ -1,6 +1,7 @@
 #include "puppets.h"
 
 #include <stdlib.h>
+#include <stdio.h>
 
 void init() {
 	SetTraceLogLevel(LOG_ERROR);
@@ -20,6 +21,30 @@ World *newWorld(TileProc defaultProc) {
     }
 
     return res;
+}
+
+Err load_res(World *world, const char *path) {
+    Image img = LoadImage(path);
+    if (!IsImageValid(img)) THROW(ERR_IMG_INVALID);
+    if (img.width != TILE_RES) THROW(ERR_IMG_SIZE_INVALID);
+    if (img.height % TILE_RES != 0) THROW(ERR_IMG_SIZE_INVALID);
+
+    uint32_t ntext = img.height % TILE_RES;
+    world->resources.textures = calloc(ntext, sizeof(Texture));
+    if (!world->resources.textures) return ERR_MEM;
+    world->resources.ntextures = ntext;
+
+    for (uint32_t i=0; i<ntext; i++) {
+        Image imgtext = ImageCopy(img);
+        ImageCrop(&imgtext, (Rectangle){0, i*TILE_RES, TILE_RES, TILE_RES});
+
+        world->resources.textures[i] = LoadTextureFromImage(imgtext);
+
+        UnloadImage(imgtext);
+    }
+
+    UnloadImage(img);
+    return ERR_OK;
 }
 
 Tile *getTile(World *world, Coord coord) {
@@ -60,11 +85,10 @@ void proc_start() {
 
 Err proc(World *world, Coord coord) {
     Tile *tile = getTile(world, coord);
-    if (!tile->proc) {
-        return ERR_PROC_NOT_FOUND;
-    }
-    
+    if (!tile->proc) THROW(ERR_PROC_NOT_FOUND);
+
     TextureID text = tile->proc((struct World *)world, coord, tile->data);
+    DrawTexture(world->resources.textures[text], coord.x * TILE_RES, coord.y * TILE_RES, WHITE);
     
     return ERR_OK;
 }
@@ -74,6 +98,11 @@ void proc_end() {
 }
 
 void freeWorld(World *world) {
+    for (uint32_t i=0; i<world->resources.ntextures; i++) {
+        UnloadTexture(world->resources.textures[i]);
+    }
+
+    free(world->resources.textures);
     free(world);
 }
 

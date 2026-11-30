@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+#define RESOURCE_PATH "res/atlas.png"
+
 enum {
     TX_DIRT
 };
@@ -14,6 +16,10 @@ TextureID dirt_proc(struct World *world, Coord coord, void *data) {
 int main() {
     init();
     World *world = newWorld(dirt_proc);
+    if(load_res(world, RESOURCE_PATH) != ERR_OK) {
+        printf("cannot load res\n");
+        return 1;
+    }
 
     while (!WindowShouldClose()) {
         proc_start();

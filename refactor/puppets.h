@@ -17,8 +17,15 @@ struct World;
 
 typedef enum {
     ERR_OK,
-    ERR_PROC_NOT_FOUND
+    ERR_PROC_NOT_FOUND,
+    ERR_IMG_SIZE_INVALID,
+    ERR_MEM,
+    ERR_IMG_INVALID
 } Err;
+
+#define ____STRIFY(TOK) #TOK
+#define TOSTR(TOK) ____STRIFY(TOK) 
+#define THROW(ERR) do {printf(__FILE__"("TOSTR(__LINE__)"): ERROR: " TOSTR(ERR) "\n"); return (ERR);} while (0)
 
 typedef struct {
     uint32_t x;
@@ -47,6 +54,7 @@ typedef struct {
 
 void init();
 World *newWorld(TileProc defaultProc);
+Err load_res(World *world, const char *path);
 Tile *getTile(World *world, Coord coord);
 int shouldQuit();
 int isOnScreen(World *world, Coord coord);

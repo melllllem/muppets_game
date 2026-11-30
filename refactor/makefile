@@ -20,4 +20,4 @@ run: build-exe
 	cd build && ./puppets
 
 build-exe: main.c puppets.c puppets.h
-	$(CC) puppets.c main.c -o build/puppets $(CFLAGS)
+	$(CC) puppets.c main.c -o build/puppets $(CFLAGS) $(FLAGS)
