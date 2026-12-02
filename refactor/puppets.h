@@ -20,7 +20,8 @@ typedef enum {
     ERR_PROC_NOT_FOUND,
     ERR_IMG_SIZE_INVALID,
     ERR_MEM,
-    ERR_IMG_INVALID
+    ERR_IMG_INVALID,
+    ERR_TEXTURE_INVALID
 } Err;
 
 #define ____STRIFY(TOK) #TOK
@@ -58,7 +59,7 @@ Err load_res(World *world, const char *path);
 Tile *getTile(World *world, Coord coord);
 int shouldQuit();
 int isOnScreen(World *world, Coord coord);
-void proc_start();
+void proc_start(World *world);
 Err proc(World *world, Coord coord);
 void proc_end();
 void freeWorld(World *world);

@@ -29,7 +29,7 @@ Err load_res(World *world, const char *path) {
     if (img.width != TILE_RES) THROW(ERR_IMG_SIZE_INVALID);
     if (img.height % TILE_RES != 0) THROW(ERR_IMG_SIZE_INVALID);
 
-    uint32_t ntext = img.height % TILE_RES;
+    uint32_t ntext = img.height / TILE_RES;
     world->resources.textures = calloc(ntext, sizeof(Texture));
     if (!world->resources.textures) return ERR_MEM;
     world->resources.ntextures = ntext;
@@ -37,12 +37,16 @@ Err load_res(World *world, const char *path) {
     for (uint32_t i=0; i<ntext; i++) {
         Image imgtext = ImageCopy(img);
         ImageCrop(&imgtext, (Rectangle){0, i*TILE_RES, TILE_RES, TILE_RES});
+        if (!IsImageValid(imgtext))
+            THROW(ERR_IMG_INVALID);
 
         world->resources.textures[i] = LoadTextureFromImage(imgtext);
+        if (!IsTextureValid(world->resources.textures[i]))
+            THROW(ERR_TEXTURE_INVALID); 
 
         UnloadImage(imgtext);
     }
-
+    
     UnloadImage(img);
     return ERR_OK;
 }
@@ -78,8 +82,9 @@ int isOnScreen(World *world, Coord coord) {
         return 1;
 }
 
-void proc_start() {
+void proc_start(World *world) {
     BeginDrawing();
+    BeginMode2D(world->camera);
     ClearBackground(BLACK);
 }
 
@@ -88,12 +93,16 @@ Err proc(World *world, Coord coord) {
     if (!tile->proc) THROW(ERR_PROC_NOT_FOUND);
 
     TextureID text = tile->proc((struct World *)world, coord, tile->data);
+    if (!IsTextureValid(world->resources.textures[text]))
+        THROW(ERR_TEXTURE_INVALID);
+
     DrawTexture(world->resources.textures[text], coord.x * TILE_RES, coord.y * TILE_RES, WHITE);
     
     return ERR_OK;
 }
 
 void proc_end() {
+    EndMode2D();
     EndDrawing();
 }
 

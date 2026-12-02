@@ -5,7 +5,7 @@
 
 #define RESOURCE_PATH "res/atlas.png"
 
-enum {
+enum : TextureID {
     TX_DIRT
 };
 
@@ -22,7 +22,7 @@ int main() {
     }
 
     while (!WindowShouldClose()) {
-        proc_start();
+        proc_start(world);
 
         for (uint32_t x=0; x<WORLD_SIZE_X; x++)
         for (uint32_t y=0; y<WORLD_SIZE_Y; y++) {
