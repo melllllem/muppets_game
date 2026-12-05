@@ -13,6 +13,11 @@
 
 #define TILE_RES 16
 
+#define CAM_SPEED 5.0f
+#define CAM_ZOOM_SPEED 5.0f
+#define ZOOM_MIN 0.5f
+#define ZOOM_MAX 2.0f
+
 struct World;
 
 typedef enum {
@@ -33,6 +38,14 @@ typedef struct {
     uint32_t y;
 } Coord;
 
+typedef struct {
+    uint16_t originx;
+    uint16_t originy;
+    uint16_t targetx;
+    uint16_t targety;
+} Area;
+
+
 typedef uint32_t TextureID;
 typedef TextureID (*TileProc)(struct World *world, Coord coord, void *data);
 
@@ -51,6 +64,7 @@ typedef struct {
     Resources resources;
 
     Camera2D camera;
+    Area camArea;
 } World;
 
 void init();
@@ -58,7 +72,7 @@ World *newWorld(TileProc defaultProc);
 Err load_res(World *world, const char *path);
 Tile *getTile(World *world, Coord coord);
 int shouldQuit();
-int isOnScreen(World *world, Coord coord);
+void handleInput(World *world);
 void proc_start(World *world);
 Err proc(World *world, Coord coord);
 void proc_end();

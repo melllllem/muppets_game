@@ -12,7 +12,7 @@ void init() {
 
 World *newWorld(TileProc defaultProc) {
     World *res = calloc(1, sizeof(World));
-    res->camera.zoom = 1.0;
+    res->camera.zoom = 2.0;
 
     for (uint32_t x=0; x<WORLD_SIZE_X; x++) {
         for (uint32_t y=0; y<WORLD_SIZE_Y; y++) {
@@ -59,7 +59,24 @@ int shouldQuit() {
     return WindowShouldClose();
 }
 
-int isOnScreen(World *world, Coord coord) {
+void handleInput(World *world) {
+    if (IsKeyDown(KEY_LEFT)) {
+        world->camera.target.x -= CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_RIGHT)) {
+        world->camera.target.x += CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_UP)) {
+        world->camera.target.y -= CAM_SPEED;
+    }
+    if (IsKeyDown(KEY_DOWN)) {
+        world->camera.target.y += CAM_SPEED;
+    }
+
+    world->camera.zoom += GetMouseWheelMove() * CAM_ZOOM_SPEED;
+	if (world->camera.zoom > ZOOM_MAX) world->camera.zoom = ZOOM_MAX;
+	if (world->camera.zoom < ZOOM_MIN) world->camera.zoom = ZOOM_MIN;
+    
     float zoomLevel = world->camera.zoom;
 
 	uint16_t screenwidth = GetScreenWidth();
@@ -71,15 +88,14 @@ int isOnScreen(World *world, Coord coord) {
 	uint16_t targetx = (uint16_t)((world->camera.target.x + screenwidth / zoomLevel) / TILE_RES + 1);
 	uint16_t targety = (uint16_t)((world->camera.target.y + screenheight / zoomLevel) / TILE_RES + 1);
 
-	if (originx > WORLD_SIZE_X) originx = 0;
+    if (originx > WORLD_SIZE_X) originx = 0;
 	if (targetx > WORLD_SIZE_X) targetx = 0;
 	if (originy > WORLD_SIZE_X) originy = 0;
 	if (originx > WORLD_SIZE_X) originx = 0;
 
-    if (coord.x < originx || coord.x > targetx || coord.y < originy || coord.y > targety)
-        return 0;
-    else
-        return 1;
+    world->camArea = (Area){
+        originx, originy, targetx, targety
+    };
 }
 
 void proc_start(World *world) {

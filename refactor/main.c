@@ -6,6 +6,8 @@
 #define RESOURCE_PATH "res/atlas.png"
 
 enum : TextureID {
+    TX_DBG,
+    TX_AIR,
     TX_DIRT
 };
 
@@ -22,11 +24,12 @@ int main() {
     }
 
     while (!WindowShouldClose()) {
+        handleInput(world);
         proc_start(world);
 
-        for (uint32_t x=0; x<WORLD_SIZE_X; x++)
-        for (uint32_t y=0; y<WORLD_SIZE_Y; y++) {
-            if (!isOnScreen(world, (Coord){x, y})) continue;
+        for (uint32_t x=world->camArea.originx; x<world->camArea.targetx; x++)
+        for (uint32_t y=world->camArea.originy; y<world->camArea.targety; y++) {
+
             if(proc(world, (Coord){x, y}) != ERR_OK) {
                 printf("ERROR!\n");
                 return 1;
