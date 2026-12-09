@@ -18,6 +18,11 @@
 #define ZOOM_MIN 0.5f
 #define ZOOM_MAX 2.0f
 
+#define RES_ATLAS_PATH "res/atlas.png"
+#define RES_SELECT_PATH "res/select.png"
+
+#define TARGET_FRAMETIME (1.0f / 60.0f)
+
 struct World;
 
 typedef enum {
@@ -47,7 +52,7 @@ typedef struct {
 
 
 typedef uint32_t TextureID;
-typedef TextureID (*TileProc)(struct World *world, Coord coord, void *data);
+typedef TextureID (*TileProc)(struct World *world, Coord coord, void **data);
 
 typedef struct {
     TileProc proc;
@@ -57,22 +62,34 @@ typedef struct {
 typedef struct {
     Texture *textures;
     uint32_t ntextures;
+
+    Texture select;
 } Resources;
 
 typedef struct {
     Tile tiles[WORLD_SIZE_X][WORLD_SIZE_Y];
     Resources resources;
+    TileProc defaultProc;
 
     Camera2D camera;
     Area camArea;
+
+    Coord selected;
+    uint16_t framePhase;
 } World;
 
 void init();
 World *newWorld(TileProc defaultProc);
-Err load_res(World *world, const char *path);
+Err load_res(World *world);
+int coordEqu(Coord a, Coord b);
+void setTile(World *world, Coord coord, TileProc proc);
 Tile *getTile(World *world, Coord coord);
+void moveTile(World *world, Coord coord, Coord new);
+//does NOT free data, only sets it to NULL
+void deleteTile(World *world, Coord tile);
 int shouldQuit();
-void handleInput(World *world);
+void inputAndUpdate(World *world);
+void renderNonTile(World *world);
 void proc_start(World *world);
 Err proc(World *world, Coord coord);
 void proc_end();

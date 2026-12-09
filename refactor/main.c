@@ -5,37 +5,102 @@
 
 #define RESOURCE_PATH "res/atlas.png"
 
+#define MUPPET_FRAMEUPDATE 50
+
 enum : TextureID {
     TX_DBG,
     TX_AIR,
-    TX_DIRT
+    TX_DIRT,
+    TX_MUPPET,
 };
 
-TextureID dirt_proc(struct World *world, Coord coord, void *data) {
+typedef struct {
+    bool isSelected;
+    Coord target;
+} Muppet;
+
+TextureID air_proc(struct World *world, Coord coord, void **data) {
+    return TX_AIR;
+}
+
+TextureID dirt_proc(struct World *world, Coord coord, void **data) {
     return TX_DIRT;
+}
+
+TextureID muppet_proc(struct World *_world, Coord coord, void **data) {
+    World *world = (World *)_world;
+    if (!*data) {
+        *data = calloc(1, sizeof(Muppet));
+        ((Muppet *)*data)->target = coord;
+    }
+
+    if (world->framePhase % MUPPET_FRAMEUPDATE != 0)
+        return TX_MUPPET;
+
+    Muppet *self = (Muppet *)*data;
+
+    if (coordEqu(world->selected, coord)) {
+        self->isSelected = true;
+    } else if (self->isSelected) {
+        self->target = world->selected;
+        self->isSelected = false;
+    }
+
+    if (coord.x > self->target.x) {
+        moveTile(world, coord, (Coord){coord.x-1, coord.y});
+    
+    } else if (coord.x < self->target.x) {
+        moveTile(world, coord, (Coord){coord.x+1, coord.y}); //fast
+        printf("f");
+    
+    } else if (coord.y > self->target.y) {
+        moveTile(world, coord, (Coord){coord.x, coord.y-1});
+
+    } else if (coord.y < self->target.y) {
+        moveTile(world, coord, (Coord){coord.x, coord.y+1}); //fast
+        printf("f");
+    }
+
+    return TX_MUPPET;
+}
+
+void handleCheats(World *world) {
+    if (IsKeyDown(KEY_RIGHT_CONTROL) && IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+        float zoomLevel = world->camera.zoom;
+
+        uint16_t x = (GetMouseX() / zoomLevel + world->camera.target.x) / TILE_RES;
+        uint16_t y = (GetMouseY() / zoomLevel + world->camera.target.y) / TILE_RES;
+
+        if (IsKeyDown(KEY_P)) {
+            setTile(world, (Coord){x, y}, muppet_proc);
+        }
+    }
 }
 
 int main() {
     init();
-    World *world = newWorld(dirt_proc);
-    if(load_res(world, RESOURCE_PATH) != ERR_OK) {
+    World *world = newWorld(air_proc);
+    if(load_res(world) != ERR_OK) {
         printf("cannot load res\n");
         return 1;
     }
 
     while (!WindowShouldClose()) {
-        handleInput(world);
+        handleCheats(world);
+
+        inputAndUpdate(world);
         proc_start(world);
 
         for (uint32_t x=world->camArea.originx; x<world->camArea.targetx; x++)
         for (uint32_t y=world->camArea.originy; y<world->camArea.targety; y++) {
 
-            if(proc(world, (Coord){x, y}) != ERR_OK) {
+            if (proc(world, (Coord){x, y}) != ERR_OK) {
                 printf("ERROR!\n");
                 return 1;
             }
         }
             
+        renderNonTile(world);
         proc_end();
     }
 
