@@ -92,6 +92,7 @@ void setTile(World *world, Coord coord, TileProc proc) {
     free(world->tiles[coord.x][coord.y].data);
     world->tiles[coord.x][coord.y].data = NULL;
     world->tiles[coord.x][coord.y].proc = proc;
+    world->tiles[coord.x][coord.y].updated = true;
 }
 
 void renderNonTile(World *world) {
@@ -111,14 +112,15 @@ void moveTile(World *world, Coord coord, Coord new) {
     Tile *tile = getTile(world, coord);
     setTile(world, new, tile->proc);
     world->tiles[new.x][new.y].data = tile->data;
+    world->tiles[new.x][new.y].updated = true;
 
     deleteTile(world, coord);
 }
 
 void deleteTile(World *world, Coord coord) {
     world->tiles[coord.x][coord.y].data = NULL;
-
     world->tiles[coord.x][coord.y].proc = world->defaultProc;
+    world->tiles[coord.x][coord.y].updated = true;
 }
 
 int shouldQuit() {
@@ -187,6 +189,7 @@ void proc_start(World *world) {
 Err proc(World *world, Coord coord) {
     Tile *tile = getTile(world, coord);
     if (!tile->proc) THROW(ERR_PROC_NOT_FOUND);
+    if (tile->updated) return ERR_OK;
 
     TextureID text = tile->proc((struct World *)world, coord, &tile->data);
     if (!IsTextureValid(world->resources.textures[text]))

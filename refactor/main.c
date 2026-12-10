@@ -5,7 +5,7 @@
 
 #define RESOURCE_PATH "res/atlas.png"
 
-#define MUPPET_FRAMEUPDATE 50
+#define MUPPET_FRAMEUPDATE 5
 
 enum : TextureID {
     TX_DBG,
@@ -50,15 +50,13 @@ TextureID muppet_proc(struct World *_world, Coord coord, void **data) {
         moveTile(world, coord, (Coord){coord.x-1, coord.y});
     
     } else if (coord.x < self->target.x) {
-        moveTile(world, coord, (Coord){coord.x+1, coord.y}); //fast
-        printf("f");
+        moveTile(world, coord, (Coord){coord.x+1, coord.y});
     
     } else if (coord.y > self->target.y) {
         moveTile(world, coord, (Coord){coord.x, coord.y-1});
 
     } else if (coord.y < self->target.y) {
-        moveTile(world, coord, (Coord){coord.x, coord.y+1}); //fast
-        printf("f");
+        moveTile(world, coord, (Coord){coord.x, coord.y+1});
     }
 
     return TX_MUPPET;
@@ -98,6 +96,11 @@ int main() {
                 printf("ERROR!\n");
                 return 1;
             }
+        }
+
+        for (uint32_t x=world->camArea.originx; x<world->camArea.targetx; x++)
+        for (uint32_t y=world->camArea.originy; y<world->camArea.targety; y++) {
+            getTile(world, (Coord){x, y})->updated = false;
         }
             
         renderNonTile(world);

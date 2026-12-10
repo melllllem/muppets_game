@@ -57,6 +57,7 @@ typedef TextureID (*TileProc)(struct World *world, Coord coord, void **data);
 typedef struct {
     TileProc proc;
     void *data;
+    bool updated;
 } Tile;
 
 typedef struct {
