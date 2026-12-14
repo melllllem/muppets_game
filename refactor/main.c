@@ -7,6 +7,9 @@
 
 #define MUPPET_FRAMEUPDATE 5
 
+#define INITIAL_CAM_Y (128 * TILE_RES)
+#define INITIAL_CAM_X (WORLD_SIZE_X/2 * TILE_RES)
+
 enum : TextureID {
     TX_DBG,
     TX_AIR,
@@ -75,6 +78,26 @@ void handleCheats(World *world) {
     }
 }
 
+void worldGen(World *world) {
+    //initial filling
+    for (uint32_t x=0; x<WORLD_SIZE_X; x++) {
+        for (uint32_t y=0; y<WORLD_SIZE_Y; y++) {
+            setTile(world, (Coord){x, y}, dirt_proc);
+        }
+    }
+
+    //air layer
+    world->camera.target.x = INITIAL_CAM_X;
+    world->camera.target.y = INITIAL_CAM_Y;
+
+    for (uint32_t x=0; x<WORLD_SIZE_X; x++) {
+        uint32_t airlayer = INITIAL_CAM_Y/TILE_RES + 18;
+        for (uint32_t y=0; y<airlayer; y++) {
+            setTile(world, (Coord){x, y}, world->defaultProc);
+        }
+    }
+}
+
 int main() {
     init();
     World *world = newWorld(air_proc);
@@ -82,6 +105,8 @@ int main() {
         printf("cannot load res\n");
         return 1;
     }
+
+    worldGen(world);
 
     while (!WindowShouldClose()) {
         handleCheats(world);
