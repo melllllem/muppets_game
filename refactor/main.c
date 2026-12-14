@@ -79,6 +79,13 @@ void handleCheats(World *world) {
 }
 
 void worldGen(World *world) {
+    //data
+    uint32_t airlayer = INITIAL_CAM_Y/TILE_RES + 18;
+
+    //camera
+    world->camera.target.x = INITIAL_CAM_X;
+    world->camera.target.y = INITIAL_CAM_Y;
+
     //initial filling
     for (uint32_t x=0; x<WORLD_SIZE_X; x++) {
         for (uint32_t y=0; y<WORLD_SIZE_Y; y++) {
@@ -87,15 +94,15 @@ void worldGen(World *world) {
     }
 
     //air layer
-    world->camera.target.x = INITIAL_CAM_X;
-    world->camera.target.y = INITIAL_CAM_Y;
-
     for (uint32_t x=0; x<WORLD_SIZE_X; x++) {
-        uint32_t airlayer = INITIAL_CAM_Y/TILE_RES + 18;
         for (uint32_t y=0; y<airlayer; y++) {
             setTile(world, (Coord){x, y}, world->defaultProc);
         }
     }
+
+    //spawn muppets
+    setTile(world, (Coord){INITIAL_CAM_X / TILE_RES + 1, airlayer - 1}, muppet_proc);
+    setTile(world, (Coord){INITIAL_CAM_X / TILE_RES - 1, airlayer - 1}, muppet_proc);
 }
 
 int main() {
