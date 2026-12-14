@@ -13,8 +13,8 @@
 
 #define TILE_RES 16
 
-#define CAM_SPEED 5.0f
-#define CAM_ZOOM_SPEED 5.0f
+#define CAM_SPEED 8.0f
+#define CAM_ZOOM_SPEED 0.1f
 #define ZOOM_MIN 0.5f
 #define ZOOM_MAX 2.0f
 

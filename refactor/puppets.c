@@ -128,25 +128,25 @@ int shouldQuit() {
 }
 
 void inputAndUpdate(World *world) {
+    float zoomLevel = world->camera.zoom;
+
     if (IsKeyDown(KEY_LEFT)) {
-        world->camera.target.x -= CAM_SPEED;
+        world->camera.target.x -= CAM_SPEED/zoomLevel;
     }
     if (IsKeyDown(KEY_RIGHT)) {
-        world->camera.target.x += CAM_SPEED;
+        world->camera.target.x += CAM_SPEED/zoomLevel;
     }
     if (IsKeyDown(KEY_UP)) {
-        world->camera.target.y -= CAM_SPEED;
+        world->camera.target.y -= CAM_SPEED/zoomLevel;
     }
     if (IsKeyDown(KEY_DOWN)) {
-        world->camera.target.y += CAM_SPEED;
+        world->camera.target.y += CAM_SPEED/zoomLevel;
     }
     if (IsKeyDown(KEY_F11)) {
         toggleFullScreen();
     }
 
     if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
-        float zoomLevel = world->camera.zoom;
-
         uint16_t x = (GetMouseX() / zoomLevel + world->camera.target.x) / TILE_RES;
 		uint16_t y = (GetMouseY() / zoomLevel + world->camera.target.y) / TILE_RES;
 
@@ -156,8 +156,6 @@ void inputAndUpdate(World *world) {
     world->camera.zoom += GetMouseWheelMove() * CAM_ZOOM_SPEED;
 	if (world->camera.zoom > ZOOM_MAX) world->camera.zoom = ZOOM_MAX;
 	if (world->camera.zoom < ZOOM_MIN) world->camera.zoom = ZOOM_MIN;
-    
-    float zoomLevel = world->camera.zoom;
 
 	uint16_t screenwidth = GetScreenWidth();
 	uint16_t screenheight = GetScreenHeight();
