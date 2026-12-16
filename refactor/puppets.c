@@ -153,28 +153,36 @@ void inputAndUpdate(World *world) {
         world->selected = (Coord){x, y};
     }
 
-    world->camera.zoom += GetMouseWheelMove() * CAM_ZOOM_SPEED;
-	if (world->camera.zoom > ZOOM_MAX) world->camera.zoom = ZOOM_MAX;
-	if (world->camera.zoom < ZOOM_MIN) world->camera.zoom = ZOOM_MIN;
+    {
+        float camTargetX = world->camera.target.x - world->camera.offset.x / zoomLevel;
+        float camTargetY = world->camera.target.y - world->camera.offset.y / zoomLevel;
+        float mouseMove = GetMouseWheelMove();
 
-	uint16_t screenwidth = GetScreenWidth();
-	uint16_t screenheight = GetScreenHeight();
+        world->camera.zoom += mouseMove * CAM_ZOOM_SPEED;
+        if (world->camera.zoom > ZOOM_MAX) world->camera.zoom = ZOOM_MAX;
+        if (world->camera.zoom < ZOOM_MIN) world->camera.zoom = ZOOM_MIN;
 
-	uint16_t originx = (uint16_t)((world->camera.target.x) / TILE_RES) - 1;
-	uint16_t originy = (uint16_t)((world->camera.target.y) / TILE_RES) - 1;
+        uint16_t screenwidth = GetScreenWidth();
+        uint16_t screenheight = GetScreenHeight();
 
-	uint16_t targetx = (uint16_t)((world->camera.target.x + screenwidth / zoomLevel) / TILE_RES + 1) + 1;
-	uint16_t targety = (uint16_t)((world->camera.target.y + screenheight / zoomLevel) / TILE_RES + 1) + 1;
+        uint16_t originx = (uint16_t)((camTargetX) / TILE_RES) - 1;
+        uint16_t originy = (uint16_t)((camTargetY) / TILE_RES) - 1;
 
-    if (originx > WORLD_SIZE_X) originx = 0;
-	if (targetx > WORLD_SIZE_X) targetx = 0;
-	if (originy > WORLD_SIZE_X) originy = 0;
-	if (originx > WORLD_SIZE_X) originx = 0;
+        uint16_t targetx = (uint16_t)((camTargetX + screenwidth / zoomLevel) / TILE_RES + 1) + 1;
+        uint16_t targety = (uint16_t)((camTargetY + screenheight / zoomLevel) / TILE_RES + 1) + 1;
 
-    world->camArea = (Area){
-        originx, originy, targetx, targety
-    };
+        if (originx > WORLD_SIZE_X) originx = 0;
+        if (targetx > WORLD_SIZE_X) targetx = 0;
+        if (originy > WORLD_SIZE_X) originy = 0;
+        if (originx > WORLD_SIZE_X) originx = 0;
 
+        world->camArea = (Area){
+            originx, originy, targetx, targety
+        };
+    }
+
+    world->camera.offset.x = GetRenderWidth()/2.0f;
+    world->camera.offset.y = GetRenderHeight()/2.0f;
     world->framePhase++;
 }
 

@@ -16,7 +16,7 @@
 #define CAM_SPEED 8.0f
 #define CAM_ZOOM_SPEED 0.1f
 #define ZOOM_MIN 0.5f
-#define ZOOM_MAX 2.0f
+#define ZOOM_MAX 4.0f
 
 #define RES_ATLAS_PATH "res/atlas.png"
 #define RES_SELECT_PATH "res/select.png"
